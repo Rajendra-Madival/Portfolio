@@ -8,7 +8,9 @@ import thumbPartha from "./assets/images/thumb_partha_1794570630536.jpg";
 import thumbPern from "./assets/images/thumb_pern_todo_1794570629183.jpg";
 
 // Initialize Vercel Web Analytics
-inject();
+inject({
+  mode: import.meta.env.MODE === 'development' ? 'development' : 'production',
+});
 
 interface ProjectDetails {
   title: string;
