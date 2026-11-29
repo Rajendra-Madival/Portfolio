@@ -1,9 +1,14 @@
+import { inject } from '@vercel/analytics';
+
 import thumbGymkhanna from "./assets/images/thumb_gymkhanna_1794570628206.jpg";
 import thumbPaperzero from "./assets/images/thumb_paperzero_1794570628141.jpg";
 import thumbFinflow from "./assets/images/thumb_finflow_1794570628345.jpg";
 import thumbNamma from "./assets/images/thumb_namma_kannada_1794570628924.jpg";
 import thumbPartha from "./assets/images/thumb_partha_1794570630536.jpg";
 import thumbPern from "./assets/images/thumb_pern_todo_1794570629183.jpg";
+
+// Initialize Vercel Web Analytics
+inject();
 
 interface ProjectDetails {
   title: string;
