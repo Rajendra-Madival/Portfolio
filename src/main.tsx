@@ -1,5 +1,6 @@
 import { inject } from '@vercel/analytics';
 
+import { inject } from '@vercel/analytics';
 import thumbGymkhanna from "./assets/images/thumb_gymkhanna_1794570628206.jpg";
 import thumbPaperzero from "./assets/images/thumb_paperzero_1794570628141.jpg";
 import thumbFinflow from "./assets/images/thumb_finflow_1794570628345.jpg";
