@@ -43,12 +43,400 @@ async function persistSubmission(entry: ContactSubmission): Promise<void> {
   }
 }
 
+const GITHUB_USERNAME = "Rajendra-Madival";
+const CONTRIB_CACHE_TTL_MS = 15 * 60 * 1000;
+
+interface ContributionDay {
+  date: string;
+  count: number;
+  level: 0 | 1 | 2 | 3 | 4;
+}
+
+interface GitHubContributionsPayload {
+  username: string;
+  year: string;
+  totalContributions: number;
+  publicRepos: number;
+  followers: number;
+  activeDays: number;
+  longestStreak: number;
+  currentStreak: number;
+  bestDay: { date: string; count: number } | null;
+  contributions: ContributionDay[];
+}
+
+const contribCache = new Map<string, { expiresAt: number; payload: GitHubContributionsPayload }>();
+
+function computeContributionStats(days: ContributionDay[]): {
+  activeDays: number;
+  longestStreak: number;
+  currentStreak: number;
+  bestDay: { date: string; count: number } | null;
+} {
+  let activeDays = 0;
+  let longestStreak = 0;
+  let running = 0;
+  let bestDay: { date: string; count: number } | null = null;
+
+  for (const day of days) {
+    if (day.count > 0) {
+      activeDays += 1;
+      running += 1;
+      if (running > longestStreak) longestStreak = running;
+      if (!bestDay || day.count > bestDay.count) {
+        bestDay = { date: day.date, count: day.count };
+      }
+    } else {
+      running = 0;
+    }
+  }
+
+  let currentStreak = 0;
+  if (days.length > 0) {
+    let idx = days.length - 1;
+    if (days[idx].count === 0 && idx > 0 && days[idx - 1].count > 0) {
+      idx -= 1;
+    }
+    while (idx >= 0 && days[idx].count > 0) {
+      currentStreak += 1;
+      idx -= 1;
+    }
+  }
+
+  return { activeDays, longestStreak, currentStreak, bestDay };
+}
+
+function parseGitHubContributionsHtml(html: string): {
+  totalContributions: number;
+  contributions: ContributionDay[];
+} {
+  const tooltips = new Map<string, number>();
+  const tipRegex = /<tool-tip[^>]*for="([^"]+)"[^>]*>([\s\S]*?)<\/tool-tip>/g;
+  for (const match of html.matchAll(tipRegex)) {
+    const id = match[1];
+    const text = match[2].replace(/\s+/g, " ").trim();
+    const countMatch = text.match(/^(\d+)\s+contribution/i);
+    tooltips.set(id, countMatch ? Number.parseInt(countMatch[1], 10) : 0);
+  }
+
+  const days: ContributionDay[] = [];
+  const cellRegex = /<td[^>]*\bdata-date="(\d{4}-\d{2}-\d{2})"[^>]*>/g;
+  for (const match of html.matchAll(cellRegex)) {
+    const tag = match[0];
+    const date = match[1];
+    const idMatch = tag.match(/\bid="([^"]+)"/);
+    const levelMatch = tag.match(/\bdata-level="([0-4])"/);
+    const level = (levelMatch ? Number.parseInt(levelMatch[1], 10) : 0) as 0 | 1 | 2 | 3 | 4;
+    const countFromTip = idMatch ? tooltips.get(idMatch[1]) : undefined;
+    const fallbackCount = level === 0 ? 0 : level;
+    days.push({
+      date,
+      count: countFromTip ?? fallbackCount,
+      level,
+    });
+  }
+
+  days.sort((a, b) => a.date.localeCompare(b.date));
+
+  const headingMatch = html.match(/<h2[^>]*>\s*([\d,]+)\s+contributions?\s+/i);
+  const parsedHeading = headingMatch ? Number.parseInt(headingMatch[1].replace(/,/g, ""), 10) : 0;
+  const summed = days.reduce((sum, day) => sum + day.count, 0);
+
+  return {
+    totalContributions: parsedHeading || summed,
+    contributions: days,
+  };
+}
+
+async function fetchGitHubContributions(year: string): Promise<GitHubContributionsPayload> {
+  const cached = contribCache.get(year);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.payload;
+  }
+
+  const contribUrl =
+    year === "last"
+      ? `https://github.com/users/${GITHUB_USERNAME}/contributions`
+      : `https://github.com/users/${GITHUB_USERNAME}/contributions?from=${year}-01-01&to=${year}-12-31`;
+
+  const [userRes, contribRes] = await Promise.all([
+    fetch(`https://api.github.com/users/${GITHUB_USERNAME}`, {
+      headers: { Accept: "application/vnd.github+json", "User-Agent": "portfolio-server" },
+    }),
+    fetch(contribUrl, {
+      headers: { "User-Agent": "portfolio-server", "X-Requested-With": "XMLHttpRequest" },
+    }),
+  ]);
+
+  let publicRepos = 23;
+  let followers = 4;
+  if (userRes.ok) {
+    const userJson = (await userRes.json()) as { public_repos?: number; followers?: number };
+    if (typeof userJson.public_repos === "number") publicRepos = userJson.public_repos;
+    if (typeof userJson.followers === "number") followers = userJson.followers;
+  }
+
+  let totalContributions = 0;
+  let contributions: ContributionDay[] = [];
+
+  if (contribRes.ok) {
+    const html = await contribRes.text();
+    const parsed = parseGitHubContributionsHtml(html);
+    totalContributions = parsed.totalContributions;
+    contributions = parsed.contributions;
+  }
+
+  if (contributions.length === 0) {
+    const fallbackRes = await fetch(
+      `https://github-contributions-api.jogruber.de/v4/${GITHUB_USERNAME}?y=${encodeURIComponent(year)}`,
+    );
+    if (!fallbackRes.ok) {
+      throw new Error("Unable to load GitHub contribution activity right now.");
+    }
+    const fallbackJson = (await fallbackRes.json()) as {
+      total?: Record<string, number>;
+      contributions?: Array<{ date: string; count: number; level: number }>;
+    };
+    contributions = (fallbackJson.contributions ?? []).map((item) => ({
+      date: item.date,
+      count: item.count,
+      level: Math.max(0, Math.min(4, item.level)) as 0 | 1 | 2 | 3 | 4,
+    }));
+    const totalKey = year === "last" ? "lastYear" : year;
+    totalContributions =
+      fallbackJson.total?.[totalKey] ?? contributions.reduce((sum, d) => sum + d.count, 0);
+  }
+
+  const stats = computeContributionStats(contributions);
+  const payload: GitHubContributionsPayload = {
+    username: GITHUB_USERNAME,
+    year,
+    totalContributions,
+    publicRepos,
+    followers,
+    activeDays: stats.activeDays,
+    longestStreak: stats.longestStreak,
+    currentStreak: stats.currentStreak,
+    bestDay: stats.bestDay,
+    contributions,
+  };
+
+  contribCache.set(year, {
+    expiresAt: Date.now() + CONTRIB_CACHE_TTL_MS,
+    payload,
+  });
+
+  return payload;
+}
+
+const LEETCODE_USERNAME = "Rajendra-Madival";
+
+interface LeetCodeContributionsPayload {
+  username: string;
+  year: string;
+  totalSubmissions: number;
+  totalSolved: number;
+  easySolved: number;
+  mediumSolved: number;
+  hardSolved: number;
+  ranking: number | null;
+  activeDays: number;
+  longestStreak: number;
+  currentStreak: number;
+  bestDay: { date: string; count: number } | null;
+  contributions: ContributionDay[];
+}
+
+const leetcodeCache = new Map<string, { expiresAt: number; payload: LeetCodeContributionsPayload }>();
+
+function toLeetCodeLevel(count: number): 0 | 1 | 2 | 3 | 4 {
+  if (count <= 0) return 0;
+  if (count <= 2) return 1;
+  if (count <= 4) return 2;
+  if (count <= 7) return 3;
+  return 4;
+}
+
+function buildLeetCodeCalendarDays(
+  calendarMap: Record<string, number>,
+  year: string,
+): ContributionDay[] {
+  const countsByIso = new Map<string, number>();
+  for (const [tsRaw, count] of Object.entries(calendarMap)) {
+    const tsSec = Number(tsRaw);
+    if (!Number.isFinite(tsSec) || typeof count !== "number") continue;
+    const iso = new Date(tsSec * 1000).toISOString().slice(0, 10);
+    countsByIso.set(iso, (countsByIso.get(iso) ?? 0) + count);
+  }
+
+  let startUtc: Date;
+  let endUtc: Date;
+
+  if (year === "last") {
+    const now = new Date();
+    endUtc = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+    startUtc = new Date(endUtc);
+    startUtc.setUTCDate(startUtc.getUTCDate() - 364);
+  } else {
+    const y = Number.parseInt(year, 10);
+    startUtc = new Date(Date.UTC(y, 0, 1));
+    const now = new Date();
+    const dec31 = new Date(Date.UTC(y, 11, 31));
+    const todayUtc = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+    endUtc = y === now.getUTCFullYear() && todayUtc < dec31 ? todayUtc : dec31;
+  }
+
+  const days: ContributionDay[] = [];
+  const cursor = new Date(startUtc);
+  while (cursor <= endUtc) {
+    const iso = cursor.toISOString().slice(0, 10);
+    const count = countsByIso.get(iso) ?? 0;
+    days.push({
+      date: iso,
+      count,
+      level: toLeetCodeLevel(count),
+    });
+    cursor.setUTCDate(cursor.getUTCDate() + 1);
+  }
+
+  return days;
+}
+
+async function fetchLeetCodeContributions(year: string): Promise<LeetCodeContributionsPayload> {
+  const cached = leetcodeCache.get(year);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.payload;
+  }
+
+  const query = `query($username: String!, $year: Int) {
+    matchedUser(username: $username) {
+      username
+      profile { ranking }
+      submitStats: submitStatsGlobal {
+        acSubmissionNum { difficulty count }
+      }
+      userCalendar(year: $year) {
+        streak
+        totalActiveDays
+        submissionCalendar
+      }
+    }
+  }`;
+
+  const yearArg = year === "last" ? null : Number.parseInt(year, 10);
+  const res = await fetch("https://leetcode.com/graphql", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Referer: "https://leetcode.com",
+      "User-Agent": "Mozilla/5.0",
+    },
+    body: JSON.stringify({
+      query,
+      variables: { username: LEETCODE_USERNAME, year: yearArg },
+    }),
+  });
+
+  if (!res.ok) {
+    throw new Error("Unable to reach LeetCode GraphQL API.");
+  }
+
+  const json = (await res.json()) as {
+    data?: {
+      matchedUser?: {
+        username?: string;
+        profile?: { ranking?: number };
+        submitStats?: { acSubmissionNum?: Array<{ difficulty: string; count: number }> };
+        userCalendar?: {
+          streak?: number;
+          totalActiveDays?: number;
+          submissionCalendar?: string;
+        };
+      };
+    };
+  };
+
+  const user = json.data?.matchedUser;
+  if (!user) {
+    throw new Error("LeetCode profile not found.");
+  }
+
+  let calendarMap: Record<string, number> = {};
+  try {
+    calendarMap = JSON.parse(user.userCalendar?.submissionCalendar || "{}") as Record<string, number>;
+  } catch {
+    calendarMap = {};
+  }
+
+  const contributions = buildLeetCodeCalendarDays(calendarMap, year);
+  const stats = computeContributionStats(contributions);
+  const totalSubmissions = contributions.reduce((sum, d) => sum + d.count, 0);
+
+  const acList = user.submitStats?.acSubmissionNum ?? [];
+  const getAc = (diff: string): number => acList.find((x) => x.difficulty === diff)?.count ?? 0;
+
+  const payload: LeetCodeContributionsPayload = {
+    username: user.username || LEETCODE_USERNAME,
+    year,
+    totalSubmissions,
+    totalSolved: getAc("All"),
+    easySolved: getAc("Easy"),
+    mediumSolved: getAc("Medium"),
+    hardSolved: getAc("Hard"),
+    ranking: typeof user.profile?.ranking === "number" ? user.profile.ranking : null,
+    activeDays: user.userCalendar?.totalActiveDays ?? stats.activeDays,
+    longestStreak: Math.max(user.userCalendar?.streak ?? 0, stats.longestStreak),
+    currentStreak: stats.currentStreak,
+    bestDay: stats.bestDay,
+    contributions,
+  };
+
+  leetcodeCache.set(year, {
+    expiresAt: Date.now() + CONTRIB_CACHE_TTL_MS,
+    payload,
+  });
+
+  return payload;
+}
+
 async function createApp() {
   const app = express();
   app.use(express.json({ limit: "64kb" }));
 
   app.get("/api/health", (_req: Request, res: Response) => {
     res.json({ ok: true });
+  });
+
+  app.get("/api/github-contributions", async (req: Request, res: Response) => {
+    const rawYear = typeof req.query.year === "string" ? req.query.year.trim() : "last";
+    const year = /^(last|20\d{2})$/.test(rawYear) ? rawYear : "last";
+
+    try {
+      const payload = await fetchGitHubContributions(year);
+      res.setHeader("Cache-Control", "public, max-age=300");
+      res.json({ ok: true, ...payload });
+    } catch (err) {
+      res.status(502).json({
+        ok: false,
+        error: err instanceof Error ? err.message : "Failed to load GitHub contributions.",
+      });
+    }
+  });
+
+  app.get("/api/leetcode-contributions", async (req: Request, res: Response) => {
+    const rawYear = typeof req.query.year === "string" ? req.query.year.trim() : "last";
+    const year = /^(last|20\d{2})$/.test(rawYear) ? rawYear : "last";
+
+    try {
+      const payload = await fetchLeetCodeContributions(year);
+      res.setHeader("Cache-Control", "public, max-age=300");
+      res.json({ ok: true, ...payload });
+    } catch (err) {
+      res.status(502).json({
+        ok: false,
+        error: err instanceof Error ? err.message : "Failed to load LeetCode activity.",
+      });
+    }
   });
 
   app.post("/api/contact", async (req: Request, res: Response) => {
