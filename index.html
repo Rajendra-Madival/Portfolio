@@ -342,10 +342,33 @@
           <div class="section-rule" aria-hidden="true"></div>
         </div>
 
-        <div class="project-filters" role="tablist" aria-label="Filter projects by category">
-          <button type="button" class="filter-btn is-active" data-filter="all" role="tab" aria-selected="true">All Projects (8)</button>
-          <button type="button" class="filter-btn" data-filter="web" role="tab" aria-selected="false">Web &amp; Full-Stack</button>
-          <button type="button" class="filter-btn" data-filter="hackathon" role="tab" aria-selected="false">Hackathons</button>
+        <div class="project-toolbar">
+          <div class="project-filters" role="tablist" aria-label="Filter projects by category">
+            <button type="button" class="filter-btn is-active" data-filter="all" role="tab" aria-selected="true">All Projects (8)</button>
+            <button type="button" class="filter-btn" data-filter="web" role="tab" aria-selected="false">Web &amp; Full-Stack</button>
+            <button type="button" class="filter-btn" data-filter="hackathon" role="tab" aria-selected="false">Hackathons</button>
+          </div>
+
+          <div class="project-search-wrap">
+            <i class="fa-solid fa-magnifying-glass project-search-icon" aria-hidden="true"></i>
+            <input
+              type="search"
+              id="projectSearch"
+              class="project-search-input"
+              placeholder="Search by name or tech (e.g. React, Python)"
+              aria-label="Search projects by name or technology stack"
+              autocomplete="off"
+            >
+            <button
+              type="button"
+              id="clearProjectSearch"
+              class="project-search-clear"
+              aria-label="Clear project search"
+              hidden
+            >
+              <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+          </div>
         </div>
 
         <div class="project-carousel-wrapper">
@@ -363,9 +386,18 @@
               <span class="proj-thumb-title">CrewTrack One</span>
             </div>
             <div class="proj-content">
-              <h3>CrewTrack One</h3>
+              <div class="proj-heading-group">
+                <h3>CrewTrack One</h3>
+                <span class="proj-date">2026</span>
+              </div>
               <p>Unified team workspace for organizing hackathons, internships, deadlines, registration fees, teammate roles, and project milestones.</p>
-              <p class="proj-meta">TypeScript · React · Express · Firebase · Gemini API</p>
+              <ul class="proj-badges" aria-label="Primary technologies">
+                <li class="tech-badge" data-tone="ts">TypeScript</li>
+                <li class="tech-badge" data-tone="react">React</li>
+                <li class="tech-badge" data-tone="backend">Express</li>
+                <li class="tech-badge" data-tone="firebase">Firebase</li>
+                <li class="tech-badge" data-tone="ai">Gemini API</li>
+              </ul>
               <div class="proj-footer-actions">
                 <button type="button" class="proj-link-btn" data-project="crewtrack">
                   Details <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
@@ -383,9 +415,18 @@
               <span class="proj-thumb-title">PARTHA — KLS VDIT</span>
             </div>
             <div class="proj-content">
-              <h3>PARTHA — KLS VDIT</h3>
+              <div class="proj-heading-group">
+                <h3>PARTHA — KLS VDIT</h3>
+                <span class="proj-date">Mini Project</span>
+              </div>
               <p>Full-stack alumni mentorship &amp; career platform with role-based portals, explainable mentor match scoring, and Placement Cell tools.</p>
-              <p class="proj-meta">TypeScript · React · PostgreSQL · Drizzle ORM · Express</p>
+              <ul class="proj-badges" aria-label="Primary technologies">
+                <li class="tech-badge" data-tone="ts">TypeScript</li>
+                <li class="tech-badge" data-tone="react">React</li>
+                <li class="tech-badge" data-tone="db">PostgreSQL</li>
+                <li class="tech-badge" data-tone="db">Drizzle ORM</li>
+                <li class="tech-badge" data-tone="backend">Express</li>
+              </ul>
               <div class="proj-footer-actions">
                 <button type="button" class="proj-link-btn" data-project="partha">
                   Details <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
@@ -403,9 +444,20 @@
               <span class="proj-thumb-title">ScopePay</span>
             </div>
             <div class="proj-content">
-              <h3>ScopePay</h3>
+              <div class="proj-heading-group">
+                <h3>ScopePay</h3>
+                <span class="proj-date">PayPal AI Hackathon</span>
+              </div>
               <p>Hackathon-built freelance project &amp; scope-change platform managing client approvals, milestones, session/CSRF auth, and PayPal payments.</p>
-              <p class="proj-meta">TypeScript · React · Express · PostgreSQL · Prisma · PayPal · Hackathon</p>
+              <ul class="proj-badges" aria-label="Primary technologies">
+                <li class="tech-badge" data-tone="ts">TypeScript</li>
+                <li class="tech-badge" data-tone="react">React</li>
+                <li class="tech-badge" data-tone="backend">Express</li>
+                <li class="tech-badge" data-tone="db">PostgreSQL</li>
+                <li class="tech-badge" data-tone="db">Prisma</li>
+                <li class="tech-badge" data-tone="payment">PayPal</li>
+                <li class="tech-badge" data-tone="event">Hackathon</li>
+              </ul>
               <div class="proj-footer-actions">
                 <button type="button" class="proj-link-btn" data-project="scopepay">
                   Details <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
@@ -423,9 +475,18 @@
               <span class="proj-thumb-title">GymKhanna</span>
             </div>
             <div class="proj-content">
-              <h3>GymKhanna</h3>
+              <div class="proj-heading-group">
+                <h3>GymKhanna</h3>
+                <span class="proj-date">2026</span>
+              </div>
               <p>AI-powered fitness PWA with progressive overload tracking, Gemini AI coaching, barcode food scanner, Canvas analytics, and Firebase sync.</p>
-              <p class="proj-meta">JavaScript · Express · Firebase · Gemini API · IndexedDB</p>
+              <ul class="proj-badges" aria-label="Primary technologies">
+                <li class="tech-badge" data-tone="js">JavaScript</li>
+                <li class="tech-badge" data-tone="backend">Express</li>
+                <li class="tech-badge" data-tone="firebase">Firebase</li>
+                <li class="tech-badge" data-tone="ai">Gemini API</li>
+                <li class="tech-badge" data-tone="db">IndexedDB</li>
+              </ul>
               <div class="proj-footer-actions">
                 <button type="button" class="proj-link-btn" data-project="gymkhanna">
                   Details <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
@@ -444,9 +505,18 @@
               <span class="proj-thumb-title">PaperZero</span>
             </div>
             <div class="proj-content">
-              <h3>PaperZero</h3>
+              <div class="proj-heading-group">
+                <h3>PaperZero</h3>
+                <span class="proj-date">HackFusion 2.0</span>
+              </div>
               <p>Paper-reduction college ERP built at Hack Fusion with role-based portals for students, teachers, and management plus approval workflows.</p>
-              <p class="proj-meta">Python · Flask · SQLAlchemy · Flask-Login · Hack Fusion</p>
+              <ul class="proj-badges" aria-label="Primary technologies">
+                <li class="tech-badge" data-tone="python">Python</li>
+                <li class="tech-badge" data-tone="python">Flask</li>
+                <li class="tech-badge" data-tone="db">SQLAlchemy</li>
+                <li class="tech-badge" data-tone="db">Flask-Login</li>
+                <li class="tech-badge" data-tone="event">Hack Fusion</li>
+              </ul>
               <div class="proj-footer-actions">
                 <button type="button" class="proj-link-btn" data-project="paperzero">
                   Details <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
@@ -464,9 +534,18 @@
               <span class="proj-thumb-title">FINFLOW</span>
             </div>
             <div class="proj-content">
-              <h3>FINFLOW</h3>
+              <div class="proj-heading-group">
+                <h3>FINFLOW</h3>
+                <span class="proj-date">Wave 3.0</span>
+              </div>
               <p>Automated GST sales &amp; purchase register built at Wave Hackathon. Scans invoices with OCR, validates GSTINs, and generates GSTR reports.</p>
-              <p class="proj-meta">Python · Streamlit · Pytesseract OCR · Pandas · PyMuPDF</p>
+              <ul class="proj-badges" aria-label="Primary technologies">
+                <li class="tech-badge" data-tone="python">Python</li>
+                <li class="tech-badge" data-tone="python">Streamlit</li>
+                <li class="tech-badge" data-tone="python">Pytesseract OCR</li>
+                <li class="tech-badge" data-tone="python">Pandas</li>
+                <li class="tech-badge" data-tone="python">PyMuPDF</li>
+              </ul>
               <div class="proj-footer-actions">
                 <button type="button" class="proj-link-btn" data-project="finflow">
                   Details <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
@@ -484,9 +563,18 @@
               <span class="proj-thumb-title">Namma Kannada</span>
             </div>
             <div class="proj-content">
-              <h3>Namma Kannada</h3>
+              <div class="proj-heading-group">
+                <h3>Namma Kannada</h3>
+                <span class="proj-date">Kannada Innovation Hackathon 2026</span>
+              </div>
               <p>Hackathon web platform deployed on Vercel to explore regional Kannada expressions, dialect variations, and interactive vocabulary.</p>
-              <p class="proj-meta">JavaScript · Anime.js · Motion · Vercel · Hackathon</p>
+              <ul class="proj-badges" aria-label="Primary technologies">
+                <li class="tech-badge" data-tone="js">JavaScript</li>
+                <li class="tech-badge" data-tone="react">Anime.js</li>
+                <li class="tech-badge" data-tone="react">Motion</li>
+                <li class="tech-badge" data-tone="backend">Vercel</li>
+                <li class="tech-badge" data-tone="event">Hackathon</li>
+              </ul>
               <div class="proj-footer-actions">
                 <button type="button" class="proj-link-btn" data-project="namma">
                   Details <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
@@ -505,9 +593,17 @@
               <span class="proj-thumb-title">Todo using PERN</span>
             </div>
             <div class="proj-content">
-              <h3>Todo using PERN</h3>
+              <div class="proj-heading-group">
+                <h3>Todo using PERN</h3>
+                <span class="proj-date">Assignment</span>
+              </div>
               <p>A full-stack task management application built on the PERN stack featuring persistent PostgreSQL storage and full CRUD operations.</p>
-              <p class="proj-meta">PostgreSQL · Express · React · Node.js</p>
+              <ul class="proj-badges" aria-label="Primary technologies">
+                <li class="tech-badge" data-tone="db">PostgreSQL</li>
+                <li class="tech-badge" data-tone="backend">Express</li>
+                <li class="tech-badge" data-tone="react">React</li>
+                <li class="tech-badge" data-tone="backend">Node.js</li>
+              </ul>
               <div class="proj-footer-actions">
                 <button type="button" class="proj-link-btn" data-project="pern">
                   Details <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
@@ -520,7 +616,12 @@
           </article>
         </div>
 
-          <div class="project-carousel-controls">
+          <div id="projectEmptyState" class="project-empty-state" hidden role="status" aria-live="polite">
+            <p>No projects match your search or selected category.</p>
+            <button type="button" id="resetProjectSearch" class="btn-secondary">Reset Search &amp; Filter</button>
+          </div>
+
+          <div class="project-carousel-controls" id="projectCarouselControls">
             <button
               type="button"
               id="carouselPrev"
@@ -679,6 +780,7 @@
           <i class="fa-solid fa-xmark" aria-hidden="true"></i>
         </button>
       </div>
+      <p id="modalDate" class="modal-date"></p>
       <img id="modalThumb" src="" alt="" class="modal-thumb" hidden referrerPolicy="no-referrer">
       <p id="modalTech" class="modal-tech"></p>
       <p id="modalDesc" class="modal-desc"></p>
