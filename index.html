@@ -177,7 +177,7 @@
             <img src="/assets/aistudio/IMG20261118130028_c2f2a0b1.jpg" alt="Rajendra Madival" class="avatar" referrerPolicy="no-referrer">
             <div class="about-copy">
               <p>
-                I'm pursuing a Bachelor of Engineering in Computer Science &amp; Engineering at KLS VDIT, Haliyal (CGPA: 8.92/10), and building practical software as a developer &amp; storyteller focused on systems, clean architecture, and product flow.
+                I'm pursuing a Bachelor of Engineering in Computer Science &amp; Engineering at KLS VDIT, Haliyal, and building practical software as a developer &amp; storyteller focused on systems, clean architecture, and product flow.
               </p>
               <p>
                 Across 20+ GitHub repositories, I ship full-stack applications with TypeScript, React, Node.js/Express, PostgreSQL (Prisma &amp; Drizzle ORM), Python/Flask, Firebase, IndexedDB, PayPal SDK, and Gemini AI integrations.
@@ -666,13 +666,6 @@
 
           <article class="ach card-interactive">
             <div class="ach-icon">
-              <i class="fa-solid fa-briefcase" aria-hidden="true"></i>
-            </div>
-            <p>AI Intern at FlyRank (Ongoing)</p>
-          </article>
-
-          <article class="ach card-interactive">
-            <div class="ach-icon">
               <i class="fa-solid fa-certificate" aria-hidden="true"></i>
             </div>
             <p>Certified in Prompt Engineering &amp; Introduction to Generative AI.</p>
@@ -773,7 +766,7 @@
 
   <!-- Project Detail Modal -->
   <div id="projectModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal-card">
+    <div class="modal-card modal-card-case">
       <div class="modal-header">
         <h3 id="modalTitle">Project Title</h3>
         <button type="button" id="closeProjectModal" class="modal-close" aria-label="Close project details">
@@ -784,7 +777,34 @@
       <img id="modalThumb" src="" alt="" class="modal-thumb" hidden referrerPolicy="no-referrer">
       <p id="modalTech" class="modal-tech"></p>
       <p id="modalDesc" class="modal-desc"></p>
-      <ul id="modalHighlights" class="modal-highlights"></ul>
+
+      <section class="modal-section" aria-labelledby="modalCaseHeading">
+        <h4 id="modalCaseHeading" class="modal-section-title">Case Study</h4>
+        <div class="modal-case-grid">
+          <div class="modal-case-item">
+            <span class="modal-case-label">Challenge</span>
+            <p id="modalProblem"></p>
+          </div>
+          <div class="modal-case-item">
+            <span class="modal-case-label">Solution</span>
+            <p id="modalSolution"></p>
+          </div>
+          <div class="modal-case-item">
+            <span class="modal-case-label">Outcome</span>
+            <p id="modalOutcome"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="modal-section" aria-labelledby="modalArchHeading">
+        <h4 id="modalArchHeading" class="modal-section-title">Architecture Notes</h4>
+        <p id="modalArchOverview" class="modal-arch-overview"></p>
+        <ul id="modalArchList" class="modal-arch-list"></ul>
+        <ul id="modalHighlights" class="modal-highlights"></ul>
+      </section>
+
+      <p id="modalDemoNote" class="modal-demo-note" hidden></p>
+
       <div class="modal-actions">
         <a id="modalLiveLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary" hidden>
           Live Demo
@@ -847,7 +867,7 @@
         </div>
         <div class="resume-block">
           <h4>Certificates &amp; Interests</h4>
-          <p>AI Intern at FlyRank (Ongoing) · Prompt Engineering · Introduction to Generative AI · Chess · Story Writing</p>
+          <p>Prompt Engineering · Introduction to Generative AI · Chess · Story Writing</p>
         </div>
       </div>
 

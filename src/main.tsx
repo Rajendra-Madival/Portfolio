@@ -23,11 +23,25 @@ interface TechBadge {
   tone: TechTone;
 }
 
+interface ArchComponent {
+  layer: string;
+  detail: string;
+}
+
 interface ProjectDetails {
   title: string;
   dateLabel: string;
   techBadges: TechBadge[];
   description: string;
+  caseStudy: {
+    challenge: string;
+    solution: string;
+    outcome: string;
+  };
+  architecture: {
+    overview: string;
+    components: ArchComponent[];
+  };
   highlights: string[];
   repoUrl: string;
   liveUrl?: string;
@@ -46,9 +60,27 @@ const PROJECTS: Record<string, ProjectDetails> = {
     ],
     description:
       "Unified team workspace for organizing hackathons, internships, deadlines, registration fees, teammate roles, and project milestones in one collaborative hub.",
+    caseStudy: {
+      challenge:
+        "Student teams juggling hackathons and internship applications often lose deadlines, fee splits, and task ownership across scattered chat threads and spreadsheets.",
+      solution:
+        "Built a shared workspace tracking submission timelines, registration fees, teammate roles, and AI-assisted milestone breakdowns in one dashboard.",
+      outcome:
+        "Gives teams a single source of truth from registration through final demo submission with real-time synchronization.",
+    },
+    architecture: {
+      overview:
+        "A typed React SPA communicates with an Express API layer for Gemini AI milestone planning and Firebase Firestore/Auth for real-time multi-member workspace state.",
+      components: [
+        { layer: "Frontend", detail: "TypeScript + React modular views for timelines, roles, and fee ledgers." },
+        { layer: "Real-Time Data", detail: "Firebase Auth & Firestore listeners keep teammate updates synced live." },
+        { layer: "API Proxy", detail: "Express routes wrap Gemini API calls server-side without exposing keys." },
+        { layer: "Planning AI", detail: "Structured Gemini prompts convert hackathon briefs into sprint tasks." },
+      ],
+    },
     highlights: [
       "Centralizes event timelines, fee tracking, and team task ownership across sprints.",
-      "Integrates Firebase real-time sync and Gemini API assistance for planning milestones.",
+      "Separates client workspace UI from server-side Gemini API orchestration.",
     ],
     repoUrl: "https://github.com/Rajendra-Madival/Crew-Track-One",
   },
@@ -64,9 +96,27 @@ const PROJECTS: Record<string, ProjectDetails> = {
     ],
     description:
       "Full-stack alumni mentorship and career platform for KLS VDIT with role-based portals, explainable mentor match scoring, and Placement Cell management tools.",
+    caseStudy: {
+      challenge:
+        "Connecting students with relevant alumni mentors at campus scale is slow when career histories and mentorship availability live in disconnected directories.",
+      solution:
+        "Designed separate role-based portals for students, alumni, and Placement Cell coordinators powered by an explainable domain-and-goal matching flow.",
+      outcome:
+        "Replaced manual outreach with transparent mentor recommendations and structured campus career preparation tracking.",
+    },
+    architecture: {
+      overview:
+        "Full-stack TypeScript monorepo pairing a React portal interface with an Express REST API and relational PostgreSQL database managed via Drizzle ORM.",
+      components: [
+        { layer: "Frontend", detail: "Role-aware React dashboards for Students, Alumni, and Placement Cell." },
+        { layer: "Backend API", detail: "Express route handlers enforcing role permissions and mentorship workflows." },
+        { layer: "Database", detail: "PostgreSQL schemas with Drizzle ORM for typed queries and migrations." },
+        { layer: "Matching Logic", detail: "Explainable scoring weights shared domains, skills, and career tracks." },
+      ],
+    },
     highlights: [
       "Built typed PostgreSQL + Drizzle ORM schemas for alumni profiles, mentorship requests, and placement drives.",
-      "Implemented explainable mentor matching connecting students with alumni by domain and career goals.",
+      "Surfaces clear match reasons alongside each recommended alumni mentor.",
     ],
     repoUrl: "https://github.com/Rajendra-Madival/PARTHA---MINI-PROJECT",
   },
@@ -84,6 +134,24 @@ const PROJECTS: Record<string, ProjectDetails> = {
     ],
     description:
       "Hackathon-built freelance project and scope-change platform managing client approvals, milestone escrow tracking, session/CSRF auth, and PayPal checkout.",
+    caseStudy: {
+      challenge:
+        "Freelance builds routinely suffer from unpriced scope creep, informal client sign-offs, and delayed milestone payouts.",
+      solution:
+        "Created a structured change-request workflow where scope additions generate explicit cost deltas, require client approval, and settle via PayPal.",
+      outcome:
+        "Delivered an end-to-end milestone and scope-change prototype with verified checkout during the PayPal AI Hackathon.",
+    },
+    architecture: {
+      overview:
+        "React client backed by a session-authenticated Express server with CSRF protection, Prisma ORM over PostgreSQL, and PayPal order/capture APIs.",
+      components: [
+        { layer: "Frontend", detail: "React client portal for milestone tracking and scope-change diff approvals." },
+        { layer: "Auth & Security", detail: "Express cookie sessions paired with CSRF token validation on mutations." },
+        { layer: "Data Layer", detail: "PostgreSQL + Prisma models linking projects, milestones, and change logs." },
+        { layer: "Payments", detail: "PayPal SDK checkout flow for funding approved milestones and add-ons." },
+      ],
+    },
     highlights: [
       "Formalizes scope-change requests with transparent pricing deltas and client sign-off before work proceeds.",
       "Backed by PostgreSQL via Prisma ORM, CSRF-protected Express sessions, and PayPal payment integration.",
@@ -102,9 +170,27 @@ const PROJECTS: Record<string, ProjectDetails> = {
     ],
     description:
       "An installable fitness-tracking PWA combining workout logging, AI coaching, nutrition tracking, and analytics with a custom program builder, barcode food scanner, and cross-device Firebase sync.",
+    caseStudy: {
+      challenge:
+        "Gym trackers either lock progressive-overload analytics behind paywalls or break inside low-connectivity gym environments.",
+      solution:
+        "Engineered an offline-first installable PWA with local IndexedDB persistence, Canvas workout analytics, barcode nutrition lookup, and Gemini coaching.",
+      outcome:
+        "Shipped live on Vercel with four integrated modules and cross-device cloud sync.",
+    },
+    architecture: {
+      overview:
+        "Offline-capable vanilla JS PWA storing sessions locally in IndexedDB, syncing across devices via Firebase, and routing Gemini AI coaching through Express.",
+      components: [
+        { layer: "PWA Client", detail: "Modular vanilla JS + Service Worker + HTML5 Canvas charts." },
+        { layer: "Offline Store", detail: "IndexedDB persists workout logs and nutrition entries without network." },
+        { layer: "Cloud Sync", detail: "Firebase Auth & Firestore synchronize programs and logs across devices." },
+        { layer: "AI Coaching", detail: "Express endpoint proxies Gemini API for training and macro guidance." },
+      ],
+    },
     highlights: [
-      "Output: Live PWA deployed on Vercel with four working modules.",
-      "Learned: Structuring a large framework-free app, offline storage via IndexedDB, and integrating Gemini AI into a real user flow.",
+      "Live installable PWA deployed on Vercel with four working modules.",
+      "Combines offline-first IndexedDB storage with background Firebase synchronization.",
     ],
     repoUrl: "https://github.com/Rajendra-Madival/GYM_KHANNA",
     liveUrl: "https://gym-khanna.vercel.app",
@@ -121,9 +207,27 @@ const PROJECTS: Record<string, ProjectDetails> = {
     ],
     description:
       "A paper-reduction college ERP built with a four-member team during Hack Fusion at KLS VDIT, offering role-based interfaces for students, teachers, and management.",
+    caseStudy: {
+      challenge:
+        "Campus leave requests, circulars, and academic approvals rely heavily on printed forms passed across departments.",
+      solution:
+        "Built a multi-role digital ERP during HackFusion 2.0 to digitize student submissions, faculty approvals, and management oversight.",
+      outcome:
+        "Delivered a working role-scoped portal with live document status tracking within the 24-hour hackathon sprint.",
+    },
+    architecture: {
+      overview:
+        "Modular Python Flask application organized with Blueprints, session authentication via Flask-Login, and relational workflows persisted through SQLAlchemy.",
+      components: [
+        { layer: "Web Layer", detail: "Flask server-rendered templates split across Student, Faculty, and Admin views." },
+        { layer: "Auth & RBAC", detail: "Flask-Login session handling with route-level role decorators." },
+        { layer: "Data Models", detail: "SQLAlchemy ORM tracking requests, approval states, and audit timestamps." },
+        { layer: "Modularity", detail: "Flask Blueprints kept four-person hackathon feature branches cleanly isolated." },
+      ],
+    },
     highlights: [
-      "Output: Working multi-role web platform with document approval workflows and real-time analytics delivered within the hackathon window.",
-      "Learned: Modular Flask Blueprint backend architecture, role-based access control, and team collaboration under deadline.",
+      "Working multi-role web platform with document approval workflows delivered inside the hackathon window.",
+      "Clean Flask Blueprint separation for concurrent 4-member team development.",
     ],
     repoUrl: "https://github.com/Rajendra-Madival/PaperZero",
   },
@@ -140,9 +244,27 @@ const PROJECTS: Record<string, ProjectDetails> = {
     ],
     description:
       "An automated GST sales and purchase register built with a four-member team at Wave Hackathon. Scans invoices with OCR, validates GSTINs & tax charges, and generates GSTR-1, GSTR-3B, and GSTR-2A reports.",
+    caseStudy: {
+      challenge:
+        "Small businesses spend hours manually keying PDF/scanned invoices into spreadsheets and reconciling GSTIN tax splits.",
+      solution:
+        "Built an OCR-to-ledger pipeline that parses invoice PDFs/images, validates GSTIN checksums and tax rates, and compiles GSTR summary sheets.",
+      outcome:
+        "Demonstrated live invoice extraction, net tax payable calculation, and exportable GSTR-1, GSTR-3B, and GSTR-2A registers at Wave 3.0.",
+    },
+    architecture: {
+      overview:
+        "Python Streamlit dashboard driving a PyMuPDF + Pytesseract extraction stage followed by Pandas validation and GST return report aggregation.",
+      components: [
+        { layer: "Ingestion", detail: "PyMuPDF rasterizes PDF pages and Pytesseract OCR extracts line items." },
+        { layer: "Validation", detail: "Regex and checksum rules verify GSTIN format, CGST/SGST/IGST totals." },
+        { layer: "Data Engine", detail: "Pandas transforms parsed invoices into sales/purchase registers." },
+        { layer: "Dashboard", detail: "Streamlit renders live tax payable metrics and downloadable GSTR sheets." },
+      ],
+    },
     highlights: [
-      "Output: Working dashboard with live registers, net tax payable, and auto-generated GST reports.",
-      "Learned: Translating real GST compliance rules into code and building an end-to-end OCR-to-report pipeline.",
+      "Automates end-to-end invoice OCR extraction through GSTR report generation.",
+      "Translates real Indian GST validation rules into deterministic Python checks.",
     ],
     repoUrl: "https://github.com/Rajendra-Madival/FINFLOW-FINAL",
   },
@@ -158,6 +280,24 @@ const PROJECTS: Record<string, ProjectDetails> = {
     ],
     description:
       "Hackathon-built interactive Kannada language web platform deployed on Vercel to explore regional Kannada expressions, dialect variations, and everyday vocabulary.",
+    caseStudy: {
+      challenge:
+        "Newcomers to Karnataka often struggle to bridge textbook Kannada with everyday spoken phrases and regional dialect nuances.",
+      solution:
+        "Created an interactive web experience pairing curated Kannada vocabulary and regional expressions with expressive motion micro-interactions.",
+      outcome:
+        "Deployed live on Vercel for the Kannada Innovation Hackathon 2026 with responsive mobile-first navigation.",
+    },
+    architecture: {
+      overview:
+        "Lightweight static-first JavaScript web application hosted on Vercel edge CDN, combining Anime.js and Motion choreography with structured phrase datasets.",
+      components: [
+        { layer: "UI & Motion", detail: "Anime.js and Motion power smooth card transitions and phrase reveals." },
+        { layer: "Content Model", detail: "Structured client dataset mapping everyday phrases and dialect variations." },
+        { layer: "Typography", detail: "Responsive Kannada script rendering tuned for desktop and mobile viewports." },
+        { layer: "Hosting", detail: "Zero-config Vercel deployment for instant static asset delivery." },
+      ],
+    },
     highlights: [
       "Deployed live on Vercel with fluid Anime.js & Motion animations and responsive typography.",
       "Built during a hackathon sprint to make regional Kannada phrases approachable for learners.",
@@ -176,9 +316,27 @@ const PROJECTS: Record<string, ProjectDetails> = {
     ],
     description:
       "A full-stack Todo application built with the PERN stack featuring persistent PostgreSQL storage, Express REST endpoints, and full CRUD task workflows.",
+    caseStudy: {
+      challenge:
+        "Needed a clean, end-to-end relational CRUD reference connecting a React client to a persistent SQL database without shortcuts.",
+      solution:
+        "Implemented a full PERN stack task manager supporting task creation, inline editing, completion state, and deletion backed by PostgreSQL.",
+      outcome:
+        "Delivered a dependable full-stack assignment demonstrating REST API design and relational persistence.",
+    },
+    architecture: {
+      overview:
+        "Classic decoupled client-server PERN architecture: a React SPA communicates over JSON REST endpoints with an Express + Node.js API querying PostgreSQL.",
+      components: [
+        { layer: "Frontend", detail: "React components managing optimistic task updates and form state." },
+        { layer: "REST API", detail: "Express routes implementing GET, POST, PUT, and DELETE task handlers." },
+        { layer: "Runtime", detail: "Node.js server handling JSON parsing, CORS, and SQL connection pooling." },
+        { layer: "Database", detail: "PostgreSQL table schema persisting tasks reliably across sessions." },
+      ],
+    },
     highlights: [
       "Implements RESTful create, read, update, and delete endpoints backed by PostgreSQL.",
-      "Connects a React front-end directly to a Node.js + Express backend.",
+      "Connects a React front-end cleanly to a Node.js + Express backend.",
     ],
     repoUrl: "https://github.com/Rajendra-Madival/Todo-using-PERN",
   },
@@ -561,6 +719,7 @@ const applyProjectFilters = (): void => {
     projectTrack.scrollTo({ left: 0, behavior: "auto" });
   }
   buildCarouselDots();
+  revealVisibleCarouselCards(true);
 };
 
 filterButtons.forEach((btn) => {
@@ -613,67 +772,143 @@ buildCarouselDots();
 
 /* Project Detail Modal */
 const projectModal = document.querySelector<HTMLElement>("#projectModal");
+const projectModalCard = projectModal?.querySelector<HTMLElement>(".modal-card") ?? null;
 const modalTitle = document.querySelector<HTMLElement>("#modalTitle");
 const modalDate = document.querySelector<HTMLElement>("#modalDate");
 const modalThumb = document.querySelector<HTMLImageElement>("#modalThumb");
 const modalTech = document.querySelector<HTMLElement>("#modalTech");
 const modalDesc = document.querySelector<HTMLElement>("#modalDesc");
+const modalProblem = document.querySelector<HTMLElement>("#modalProblem");
+const modalSolution = document.querySelector<HTMLElement>("#modalSolution");
+const modalOutcome = document.querySelector<HTMLElement>("#modalOutcome");
+const modalArchOverview = document.querySelector<HTMLElement>("#modalArchOverview");
+const modalArchList = document.querySelector<HTMLElement>("#modalArchList");
 const modalHighlights = document.querySelector<HTMLElement>("#modalHighlights");
+const modalDemoNote = document.querySelector<HTMLElement>("#modalDemoNote");
 const modalRepoLink = document.querySelector<HTMLAnchorElement>("#modalRepoLink");
 const modalLiveLink = document.querySelector<HTMLAnchorElement>("#modalLiveLink");
 const closeProjectModalBtn = document.querySelector<HTMLButtonElement>("#closeProjectModal");
 const closeProjectSecondaryBtn = document.querySelector<HTMLButtonElement>("#modalCloseSecondary");
 
+let lastFocusedProjectTrigger: HTMLElement | null = null;
+
 const closeProjectModal = (): void => {
-  if (projectModal) projectModal.hidden = true;
+  if (!projectModal || projectModal.hidden) return;
+  projectModal.hidden = true;
+  document.body.style.overflow = "";
+  lastFocusedProjectTrigger?.focus();
+  lastFocusedProjectTrigger = null;
+};
+
+const openProjectModal = (key: string, triggerEl?: HTMLElement | null): void => {
+  const project = PROJECTS[key];
+  if (!project || !projectModal) return;
+
+  lastFocusedProjectTrigger = triggerEl ?? null;
+
+  if (modalTitle) modalTitle.textContent = project.title;
+  if (modalDate) modalDate.textContent = project.dateLabel;
+  if (modalThumb) {
+    modalThumb.removeAttribute("src");
+    modalThumb.alt = "";
+    modalThumb.hidden = true;
+  }
+  if (modalTech) {
+    modalTech.replaceChildren(
+      ...project.techBadges.map((badge) => {
+        const span = document.createElement("span");
+        span.className = "tech-badge";
+        span.dataset.tone = badge.tone;
+        span.textContent = badge.label;
+        return span;
+      }),
+    );
+  }
+  if (modalDesc) modalDesc.textContent = project.description;
+  if (modalProblem) modalProblem.textContent = project.caseStudy.challenge;
+  if (modalSolution) modalSolution.textContent = project.caseStudy.solution;
+  if (modalOutcome) modalOutcome.textContent = project.caseStudy.outcome;
+  if (modalArchOverview) modalArchOverview.textContent = project.architecture.overview;
+
+  if (modalArchList) {
+    modalArchList.replaceChildren(
+      ...project.architecture.components.map((item) => {
+        const li = document.createElement("li");
+        li.className = "modal-arch-item";
+        const layerEl = document.createElement("span");
+        layerEl.className = "modal-arch-layer";
+        layerEl.textContent = item.layer;
+        const detailEl = document.createElement("span");
+        detailEl.className = "modal-arch-detail";
+        detailEl.textContent = item.detail;
+        li.append(layerEl, detailEl);
+        return li;
+      }),
+    );
+  }
+
+  if (modalHighlights) {
+    modalHighlights.replaceChildren(
+      ...project.highlights.map((item) => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        return li;
+      }),
+    );
+  }
+
+  if (modalRepoLink) {
+    modalRepoLink.href = project.repoUrl;
+    modalRepoLink.classList.toggle("btn-primary", !project.liveUrl);
+    modalRepoLink.classList.toggle("btn-secondary", Boolean(project.liveUrl));
+  }
+
+  if (modalLiveLink) {
+    if (project.liveUrl) {
+      modalLiveLink.href = project.liveUrl;
+      modalLiveLink.hidden = false;
+    } else {
+      modalLiveLink.hidden = true;
+    }
+  }
+
+  if (modalDemoNote) {
+    if (project.liveUrl) {
+      modalDemoNote.textContent = "";
+      modalDemoNote.hidden = true;
+    } else {
+      modalDemoNote.textContent = "No public live deployment — full source code and setup details are available in the GitHub repository.";
+      modalDemoNote.hidden = false;
+    }
+  }
+
+  if (projectModalCard) {
+    projectModalCard.scrollTop = 0;
+  }
+
+  projectModal.hidden = false;
+  document.body.style.overflow = "hidden";
+  closeProjectModalBtn?.focus();
 };
 
 document.querySelectorAll<HTMLButtonElement>(".proj-link-btn").forEach((button) => {
-  button.addEventListener("click", () => {
+  button.addEventListener("click", (event) => {
+    event.stopPropagation();
     const key = button.dataset.project ?? "";
-    const project = PROJECTS[key];
-    if (!project || !projectModal) return;
+    openProjectModal(key, button);
+  });
+});
 
-    if (modalTitle) modalTitle.textContent = project.title;
-    if (modalDate) modalDate.textContent = project.dateLabel;
-    if (modalThumb) {
-      modalThumb.removeAttribute("src");
-      modalThumb.alt = "";
-      modalThumb.hidden = true;
+projectCards.forEach((card) => {
+  card.addEventListener("click", (event) => {
+    if (dragMoved) return;
+    const target = event.target as HTMLElement | null;
+    if (target?.closest("a, button")) return;
+    const detailBtn = card.querySelector<HTMLButtonElement>(".proj-link-btn");
+    const key = detailBtn?.dataset.project ?? "";
+    if (key) {
+      openProjectModal(key, detailBtn);
     }
-    if (modalTech) {
-      modalTech.replaceChildren(
-        ...project.techBadges.map((badge) => {
-          const span = document.createElement("span");
-          span.className = "tech-badge";
-          span.dataset.tone = badge.tone;
-          span.textContent = badge.label;
-          return span;
-        }),
-      );
-    }
-    if (modalDesc) modalDesc.textContent = project.description;
-    if (modalRepoLink) modalRepoLink.href = project.repoUrl;
-    if (modalLiveLink) {
-      if (project.liveUrl) {
-        modalLiveLink.href = project.liveUrl;
-        modalLiveLink.hidden = false;
-      } else {
-        modalLiveLink.hidden = true;
-      }
-    }
-    if (modalHighlights) {
-      modalHighlights.replaceChildren(
-        ...project.highlights.map((item) => {
-          const li = document.createElement("li");
-          li.textContent = item;
-          return li;
-        }),
-      );
-    }
-
-    projectModal.hidden = false;
-    closeProjectModalBtn?.focus();
   });
 });
 
@@ -839,6 +1074,127 @@ const backToTopButton = document.querySelector<HTMLButtonElement>("#backToTop");
 backToTopButton?.addEventListener("click", () => {
   window.scrollTo({ top: 0, behavior: prefersReducedMotion.matches ? "auto" : "smooth" });
 });
+
+/* Scroll-Reveal Animations via IntersectionObserver */
+const revealElement = (el: HTMLElement, delayMs = 0): void => {
+  if (!el.classList.contains("scroll-reveal") || el.classList.contains("is-revealed")) {
+    return;
+  }
+  el.style.setProperty("--reveal-delay", `${delayMs}ms`);
+  el.classList.add("is-revealed");
+
+  let cleaned = false;
+  const cleanup = (): void => {
+    if (cleaned) return;
+    cleaned = true;
+    el.classList.remove("scroll-reveal", "is-revealed");
+    el.style.removeProperty("--reveal-delay");
+  };
+
+  const onTransitionEnd = (event: TransitionEvent): void => {
+    if (event.target === el && event.propertyName === "opacity") {
+      el.removeEventListener("transitionend", onTransitionEnd);
+      cleanup();
+    }
+  };
+  el.addEventListener("transitionend", onTransitionEnd);
+  window.setTimeout(cleanup, delayMs + 750);
+};
+
+let projectsSectionEntered = false;
+
+function revealVisibleCarouselCards(stagger = false): void {
+  if (!projectTrack || !projectsSectionEntered) return;
+  const trackRect = projectTrack.getBoundingClientRect();
+  let slotIndex = 0;
+
+  projectCards.forEach((card) => {
+    if (card.hidden || !card.classList.contains("scroll-reveal") || card.classList.contains("is-revealed")) {
+      return;
+    }
+    const cardRect = card.getBoundingClientRect();
+    const inHorizontalView = cardRect.right > trackRect.left + 8 && cardRect.left < trackRect.right - 8;
+    if (inHorizontalView) {
+      const delay = stagger ? Math.min(slotIndex, 3) * 80 : 0;
+      slotIndex += 1;
+      window.requestAnimationFrame(() => revealElement(card, delay));
+    }
+  });
+}
+
+if (!prefersReducedMotion.matches && "IntersectionObserver" in window) {
+  const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+  const sectionsToReveal = Array.from(document.querySelectorAll<HTMLElement>("main > .section"));
+  const projectsSectionEl = document.querySelector<HTMLElement>("#projects");
+
+  const sectionObserver = new IntersectionObserver(
+    (entries, observer) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight) {
+          const target = entry.target as HTMLElement;
+          observer.unobserve(target);
+          revealElement(target, 0);
+        }
+      });
+    },
+    { threshold: 0.08, rootMargin: "0px 0px -48px 0px" },
+  );
+
+  sectionsToReveal.forEach((section) => {
+    const rect = section.getBoundingClientRect();
+    if (rect.top > viewportHeight * 0.92) {
+      section.classList.add("scroll-reveal");
+      sectionObserver.observe(section);
+    }
+  });
+
+  if (projectTrack && projectsSectionEl) {
+    const projectsAboveOrInView = projectsSectionEl.getBoundingClientRect().top <= viewportHeight * 0.92;
+
+    if (projectsAboveOrInView) {
+      projectsSectionEntered = true;
+    } else {
+      projectCards.forEach((card) => {
+        card.classList.add("scroll-reveal");
+      });
+
+      const gridViewportObserver = new IntersectionObserver(
+        (entries, observer) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight) {
+              projectsSectionEntered = true;
+              observer.unobserve(entry.target);
+              revealVisibleCarouselCards(true);
+            }
+          });
+        },
+        { threshold: 0.06, rootMargin: "0px 0px -40px 0px" },
+      );
+      gridViewportObserver.observe(projectTrack);
+    }
+
+    const carouselCardObserver = new IntersectionObserver(
+      (entries) => {
+        if (!projectsSectionEntered) return;
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const card = entry.target as HTMLElement;
+            if (!card.hidden && card.classList.contains("scroll-reveal")) {
+              revealElement(card, 0);
+            }
+          }
+        });
+      },
+      { root: projectTrack, threshold: 0.12, rootMargin: "0px 16px 0px 16px" },
+    );
+
+    projectCards.forEach((card) => {
+      if (card.classList.contains("scroll-reveal")) {
+        carouselCardObserver.observe(card);
+      }
+    });
+  }
+}
 
 /* GitHub & LeetCode Coding Activity Heatmap */
 const githubContributionsRoot = document.querySelector<HTMLElement>("#githubContributionsRoot");
