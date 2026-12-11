@@ -932,11 +932,24 @@
 }
 
 /* Skills Section */
+.skill-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
 .skill {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 20px;
   align-items: stretch;
+}
+
+.skill.is-filtered {
+  grid-template-columns: minmax(240px, 460px);
+  justify-content: center;
 }
 
 .skills {
@@ -947,6 +960,10 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.skills[hidden] {
+  display: none;
 }
 
 .skill-heading {

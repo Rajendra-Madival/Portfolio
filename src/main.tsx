@@ -504,6 +504,29 @@ copyButtons.forEach((button) => {
   });
 });
 
+/* Technical Skills Category Filter */
+const skillsGrid = document.querySelector<HTMLElement>("#skillsGrid");
+const skillFilterButtons = document.querySelectorAll<HTMLButtonElement>(".skill-filters .filter-btn");
+const skillCards = Array.from(document.querySelectorAll<HTMLElement>("#skillsGrid .skills"));
+
+skillFilterButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const selected = btn.dataset.skillFilter ?? "all";
+    skillFilterButtons.forEach((other) => {
+      const active = other === btn;
+      other.classList.toggle("is-active", active);
+      other.setAttribute("aria-selected", String(active));
+    });
+
+    skillCards.forEach((card) => {
+      const category = card.dataset.skillCategory ?? "";
+      card.hidden = selected !== "all" && category !== selected;
+    });
+
+    skillsGrid?.classList.toggle("is-filtered", selected !== "all");
+  });
+});
+
 /* Project Carousel, Search & Category Filter */
 const projectTrack = document.querySelector<HTMLElement>("#projectGrid");
 const filterButtons = document.querySelectorAll<HTMLButtonElement>(".project-filters .filter-btn");
