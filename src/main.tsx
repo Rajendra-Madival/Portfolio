@@ -4,7 +4,9 @@ import { inject } from '@vercel/analytics';
 import { CodingActivityHeatmap } from './components/CodingActivityHeatmap';
 
 // Initialize Vercel Web Analytics
-inject();
+inject({
+  mode: import.meta.env.MODE === 'development' ? 'development' : 'production',
+});
 
 type TechTone =
   | "ts"
